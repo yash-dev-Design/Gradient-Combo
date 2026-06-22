@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gradient Combinations</title>
+    <link rel="shortcut icon" href="favicon.png" type="image/x-icon">
+
+    <!-- AOS (animations on scroll) -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- html2canvas for download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --accent-1: #00e0ff;
+            --accent-2: #ff00cc;
+            --max-demo-width: 1200px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0b0b0b, #111);
+            color: #eee;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 28px;
+        }
+
+        header {
+            width: 100%;
+            max-width: 1400px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            margin: 0;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center
+        }
+
+        .controls select,
+        .controls button,
+        .controls input[type="range"] {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+
+        .controls .small {
+            padding: 6px 10px;
+            font-size: 0.92rem
+        }
+
+        .controls label {
+            font-size: 0.85rem;
+            color: #ccc;
+            margin-right: 6px
+        }
+
+        main {
+            width: 100%;
+            max-width: 1400px;
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 20px;
+            align-items: start
+        }
+
+        @media(max-width:980px) {
+            main {
+                grid-template-columns: 1fr
+            }
+        }
+
+        /* Left column */
+        .left {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .palette-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px
+        }
+
+        .color-card {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+            transition: transform .28s, box-shadow .28s;
+        }
+
+        .color-card:hover {
+            transform: scale(1.06);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7)
+        }
+
+        .color-code {
+            background: rgba(0, 0, 0, 0.45);
+            padding: 6px 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-weight: 600
+        }
+
+        .lock-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.35);
+            border: none;
+            color: #fff;
+            padding: 6px;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+        .action-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 6px
+        }
+
+        /* Demo area (right column originally) */
+        .right {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .demo-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center
+        }
+
+        .demo-box {
+            width: min(var(--max-demo-width), 90vw);
+            min-height: 200px;
+            border-radius: 20px;
+            padding: 28px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(8px);
+            position: relative;
+            overflow: hidden;
+            color: #fff;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            transition: all .45s ease;
+            background-size: 300% 300%;
+        }
+
+        .demo-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px
+        }
+
+        .demo-bio {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 90%;
+            margin: 0 auto
+        }
+
+        /* Saved palettes */
+        .saved-panel {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            min-height: 60px
+        }
+
+        .saved-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px
+        }
+
+        .saved-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 260px;
+            overflow: auto;
+            padding-right: 6px
+        }
+
+        .saved-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            cursor: pointer
+        }
+
+        .palette-bar {
+            height: 28px;
+            border-radius: 8px;
+            flex: 1;
+            display: flex;
+            overflow: hidden
+        }
+
+        .palette-bar>div {
+            flex: 1
+        }
+
+        .saved-item .meta {
+            min-width: 110px;
+            font-size: 0.9rem;
+            color: #ddd
+        }
+
+        /* small controls row */
+        .row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: #111;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #fff;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            transform: translateY(14px);
+            transition: all .35s
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        /* animation classes */
+        /* 1 Gradient Flow (default background animation with moving color position) */
+        .anim-gradient-flow {
+            animation: gradientMove 8s linear infinite
+        }
+
+        @keyframes gradientMove {
+            0% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+
+            100% {
+                background-position: 0% 50%
+            }
+        }
+
+        /* 2 Shine Sweep */
+        .anim-shine::after {
+            content: "";
+            position: absolute;
+            left: -40%;
+            top: -30%;
+            width: 140%;
+            height: 160%;
+            transform: rotate(25deg);
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.0) 0, rgba(255, 255, 255, 0.08) 40%, rgba(255, 255, 255, 0.0) 80%);
+            animation: shineSweep 2.3s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shineSweep {
+            0% {
+                transform: translateX(-120%) rotate(25deg)
+            }
+
+            100% {
+                transform: translateX(120%) rotate(25deg)
+            }
+        }
+
+        /* 3 Floating Glow */
+        .anim-float {
+            animation: floatY 6s ease-in-out infinite
+        }
+
+        @keyframes floatY {
+            0% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-10px)
+            }
+
+            100% {
+                transform: translateY(0)
+            }
+        }
+
+        .anim-float::before {
+            content: "";
+            position: absolute;
+            inset: auto 8% 10% 8%;
+            height: 60%;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: .22;
+            background: inherit
+        }
+
+        /* 4 Pulse */
+        .anim-pulse {
+            animation: pulseScale 2.2s ease-in-out infinite
+        }
+
+        @keyframes pulseScale {
+            0% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.03)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+
+        /* 5 Zoom In-Out */
+        .anim-zoom {
+            animation: zoomIO 10s ease-in-out infinite
+        }
+
+        @keyframes zoomIO {
+            0% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.06)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+
+        /* 6 Slide Waves */
+        .anim-waves {
+            position: relative;
+            overflow: hidden
+        }
+
+        .anim-waves::before {
+            content: "";
+            position: absolute;
+            left: -30%;
+            bottom: -20%;
+            width: 160%;
+            height: 60%;
+            background: radial-gradient(circle at 30% 50%, rgba(255, 255, 255, 0.04), transparent 30%);
+            animation: waves 12s linear infinite;
+            pointer-events: none
+        }
+
+        @keyframes waves {
+            0% {
+                transform: translateX(0)
+            }
+
+            100% {
+                transform: translateX(100%)
+            }
+        }
+
+        /* 7 Bounce */
+        .anim-bounce {
+            animation: bounceY 1.6s ease infinite
+        }
+
+        @keyframes bounceY {
+            0% {
+                transform: translateY(0)
+            }
+
+            30% {
+                transform: translateY(-18px)
+            }
+
+            50% {
+                transform: translateY(0)
+            }
+
+            100% {
+                transform: translateY(0)
+            }
+        }
+
+        /* 8 Rotate */
+        .anim-rotate {
+            animation: rotateSlow 18s linear infinite
+        }
+
+        @keyframes rotateSlow {
+            0% {
+                transform: rotate(0)
+            }
+
+            100% {
+                transform: rotate(360deg)
+            }
+        }
+
+        /* 9 Flicker */
+        .anim-flicker {
+            animation: flicker 3s linear infinite
+        }
+
+        @keyframes flicker {
+
+            0%,
+            100% {
+                filter: brightness(1)
+            }
+
+            50% {
+                filter: brightness(1.18)
+            }
+
+            65% {
+                filter: brightness(0.9)
+            }
+        }
+
+        /* 10 None = nothing */
+
+        /* small UI niceties */
+        .icon-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #fff;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+        .muted {
+            color: #bbb;
+            font-size: 0.92rem
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+            margin: 8px 0
+        }
+
+        /* scrollbars light */
+        .saved-list::-webkit-scrollbar {
+            width: 8px
+        }
+
+        .saved-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 8px
+        }
+    </style>
+</head>
+
+<body>
+
+    <header data-aos="fade-down">
+        <h1>Gradient Combinations</h1>
+        <div class="controls">
+            <div class="row">
+                <label for="paletteCount">Colors</label>
+                <select id="paletteCount" class="small">
+                    <option style="color: black;" value="2">2</option>
+                    <option style="color: black;" value="3" selected>3</option>
+                    <option style="color: black;" value="4">4</option>
+                    <option style="color: black;" value="5">5</option>
+                </select>
+            </div>
+
+            <div class="row">
+                <label for="direction">Angle</label>
+                <select id="direction" class="small">
+                    <option style="color: black;" value="45">45°</option>
+                    <option style="color: black;" value="90">90°</option>
+                    <option style="color: black;" value="135">135°</option>
+                    <option style="color: black;" value="180">180°</option>
+                    <option style="color: black;" value="225">225°</option>
+                    <option style="color: black;" value="270">270°</option>
+                    <option style="color: black;" value="315">315°</option>
+                </select>
+            </div>
+
+            <button id="generateBtn" class="small icon-btn"><i class="fa-solid fa-sync"></i> Generate</button>
+            <button id="copyCSS" class="small icon-btn"><i class="fa-regular fa-clipboard"></i> Copy CSS</button>
+            <button id="savePalette" class="small icon-btn"><i class="fa-regular fa-floppy-disk"></i> Save</button>
+            <button id="downloadPNG" class="small icon-btn"><i class="fa-solid fa-image"></i> Download</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="left" data-aos="fade-right">
+            <div><label class="muted">Palette Preview</label></div>
+            <div class="palette-container" id="paletteContainer"></div>
+
+            <div class="divider"></div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div class="row">
+                    <label for="animSelect" class="muted">Animation</label>
+                    <select id="animSelect" class="small" style="background-color: transparent; color: white; padding: 5px 8px;">
+                        <option style="color: black;" value="none">None</option>
+                        <option style="color: black;" value="anim-gradient-flow" selected>Gradient Flow</option>
+                        <option style="color: black;" value="anim-shine">Shine Sweep</option>
+                        <option style="color: black;" value="anim-float">Floating Glow</option>
+                        <option style="color: black;" value="anim-pulse">Pulse</option>
+                        <option style="color: black;" value="anim-zoom">Zoom In-Out</option>
+                        <option style="color: black;" value="anim-waves">Slide Waves</option>
+                        <option style="color: black;" value="anim-bounce">Bounce</option>
+                        <option style="color: black;" value="anim-rotate">Rotate</option>
+                        <option style="color: black;" value="anim-flicker">Flicker</option>
+                    </select>
+                </div>
+
+                <div class="row">
+                    <label class="muted">Extra Shine</label>
+                    <input type="checkbox" id="extraShine" / style="accent-color: silver;">
+                </div>
+
+                <div class="row">
+                    <label class="muted">Animated Gradient</label>
+                    <input type="checkbox" id="animatedGradient" checked />
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="saved-panel" data-aos="fade-up">
+                <div class="saved-header">
+                    <div class="muted">Saved Palettes</div>
+                    <div>
+                        <button id="clearSaved" class="icon-btn small"><i class="fa-solid fa-trash"></i> Clear</button>
+                    </div>
+                </div>
+                <div class="saved-list" id="savedList"></div>
+            </div>
+        </section>
+
+        <aside class="right" data-aos="fade-left">
+            <div class="demo-wrapper">
+                <div id="demoBox" class="demo-box anim-gradient-flow">
+                    <div id="demoTitle" class="demo-title">Sample Card Title</div>
+                    <div id="demoBio" class="demo-bio">This demo adapts live to your selected gradient, text contrast
+                        and animations. Use controls to lock colors, save palettes or download an image.</div>
+                </div>
+            </div>
+
+            <div style="width:100%;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+                <div class="row">
+                    <label class="muted">Gradient Angle</label>
+                    <input id="angleRange" type="range" min="0" max="360" value="45" />
+                </div>
+
+                <div class="row">
+                    <button id="toggleLockAll" class="icon-btn"><i class="fa-solid fa-lock-open"></i> Toggle
+                        Locks</button>
+                </div>
+
+                <div class="row">
+                    <label class="muted">Animation Speed</label>
+                    <input id="animSpeed" type="range" min="2" max="20" value="8" />
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 900 });
+
+        /* ---------- Data & helpers ---------- */
+        const cssColorNames = [
+            "Crimson", "Tomato", "Coral", "Orange", "Gold", "GoldenRod", "Khaki", "LimeGreen", "Lime", "Chartreuse",
+            "SeaGreen", "MediumSeaGreen", "Teal", "Turquoise", "DodgerBlue", "RoyalBlue", "MediumSlateBlue", "Indigo",
+            "Violet", "Orchid", "HotPink", "DeepPink", "Magenta", "Plum", "Peru", "Sienna", "Chocolate", "SandyBrown",
+            "RosyBrown", "SlateGray", "LightSlateGray", "SteelBlue", "SkyBlue", "PowderBlue", "LightSteelBlue", "Pink",
+            "LightPink", "Beige", "Wheat", "Tan", "BurlyWood", "Moccasin", "PeachPuff", "PaleGoldenRod", "Lavender"
+        ];
+
+        let locked = []; // same length as current palette, store color hex strings or null
+
+        const el = id => document.getElementById(id);
+        const toast = (msg) => {
+            const t = el('toast'); t.textContent = msg; t.classList.add('show');
+            clearTimeout(t._timeout); t._timeout = setTimeout(() => t.classList.remove('show'), 1800);
+        };
+
+        function hexFromName(name) {
+            const ctx = document.createElement('canvas').getContext('2d');
+            ctx.fillStyle = name; return ctx.fillStyle;
+        }
+
+        /* contrast brightness */
+        function brightnessOf(hex) {
+            if (!hex) return 0;
+            hex = hex.replace('#', '');
+            if (hex.length === 3) hex = hex.split('').map(ch => ch + ch).join('');
+            const r = parseInt(hex.substr(0, 2), 16), g = parseInt(hex.substr(2, 2), 16), b = parseInt(hex.substr(4, 2), 16);
+            return (r * 299 + g * 587 + b * 114) / 1000;
+        }
+        function contrastColor(hex) { return brightnessOf(hex) > 128 ? '#111' : '#fff'; }
+        function avgBrightness(colors) { return colors.reduce((s, c) => s + brightnessOf(c), 0) / Math.max(colors.length, 1); }
+
+        /* ---------- UI wiring & core functions ---------- */
+
+        const paletteContainer = el('paletteContainer');
+        const demoBox = el('demoBox');
+        const demoTitle = el('demoTitle');
+        const demoBio = el('demoBio');
+        const savedList = el('savedList');
+
+        function randomHex() {
+            return hexFromName(cssColorNames[Math.floor(Math.random() * cssColorNames.length)]);
+        }
+
+        function buildPaletteArray(count) {
+            const arr = [];
+            for (let i = 0; i < count; i++) {
+                if (locked[i]) arr.push(locked[i]);
+                else arr.push(randomHex());
+            }
+            // ensure locked length matches count
+            locked = locked.slice(0, count);
+            while (locked.length < count) locked.push(null);
+            return arr;
+        }
+
+        function renderPaletteUI(colors) {
+            paletteContainer.innerHTML = '';
+            colors.forEach((c, i) => {
+                const card = document.createElement('div'); card.className = 'color-card';
+                card.style.background = c;
+
+                const lockBtn = document.createElement('button'); lockBtn.className = 'lock-btn';
+                lockBtn.title = locked[i] ? 'Unlock color' : 'Lock color';
+                lockBtn.innerHTML = locked[i] ? '<i class="fa-solid fa-lock"></i>' : '<i class="fa-solid fa-lock-open"></i>';
+
+                lockBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    if (locked[i]) { locked[i] = null; lockBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i>'; lockBtn.title = 'Lock color' }
+                    else { locked[i] = c; lockBtn.innerHTML = '<i class="fa-solid fa-lock"></i>'; lockBtn.title = 'Unlock color' }
+                    toast(locked[i] ? 'Color locked' : 'Color unlocked');
+                });
+
+                const code = document.createElement('div'); code.className = 'color-code';
+                const textColor = contrastColor(c);
+                code.style.color = textColor; code.textContent = c;
+
+                // click copies hex
+                card.addEventListener('click', () => {
+                    navigator.clipboard.writeText(c).then(() => toast('HEX copied'));
+                    code.textContent = 'Copied!';
+                    setTimeout(() => code.textContent = c, 900);
+                });
+
+                card.appendChild(lockBtn);
+                card.appendChild(code);
+                paletteContainer.appendChild(card);
+            });
+        }
+
+        /* build & apply gradient */
+        function applyGradient(colors, angle, animated) {
+            const direction = angle || el('direction').value || el('angleRange').value;
+            const grad = `linear-gradient(${direction}deg, ${colors.join(', ')})`;
+            demoBox.style.background = grad;
+            if (animated && el('animatedGradient').checked) demoBox.classList.add('anim-gradient-flow');
+            else demoBox.classList.remove('anim-gradient-flow');
+
+            // text contrast
+            const avg = avgBrightness(colors);
+            const txt = avg > 128 ? '#111' : '#fff';
+            demoTitle.style.color = txt;
+            demoBio.style.color = txt;
+        }
+
+        /* generate and show */
+        function generatePalette() {
+            const count = parseInt(el('paletteCount').value);
+            const colors = buildPaletteArray(count);
+            renderPaletteUI(colors);
+            applyGradient(colors, el('angleRange').value, true);
+            // update saved UI to reflect potential lock changes
+            renderSavedList();
+        }
+
+        /* copy CSS */
+        el('copyCSS').addEventListener('click', () => {
+            const bg = demoBox.style.background || '';
+            navigator.clipboard.writeText(`background: ${bg};`).then(() => toast('CSS copied'));
+        });
+
+        /* Save palette */
+        function saveCurrentPalette() {
+            const colors = [...paletteContainer.querySelectorAll('.color-card')].map(div => div.style.background);
+            if (!colors.length) { toast('No palette to save'); return; }
+            const name = `Palette ${new Date().toLocaleString()}`;
+            const saved = JSON.parse(localStorage.getItem('gc_palettes') || '[]');
+            saved.unshift({ name, colors });
+            localStorage.setItem('gc_palettes', JSON.stringify(saved.slice(0, 50))); // limit 50
+            toast('Palette saved');
+            renderSavedList();
+        }
+        el('savePalette').addEventListener('click', saveCurrentPalette);
+
+        /* Download PNG */
+        el('downloadPNG').addEventListener('click', () => {
+            // temporarily remove animations that might blur screenshot or set higher quality
+            const orig = demoBox.className;
+            demoBox.classList.add('anim-pulse'); // subtle effect while capturing
+            html2canvas(demoBox, { backgroundColor: null, scale: 2 }).then(canvas => {
+                const url = canvas.toDataURL('image/png');
+                const a = document.createElement('a'); a.href = url; a.download = 'gradient-card.png'; a.click();
+                demoBox.className = orig;
+                toast('Downloaded PNG');
+            });
+        });
+
+        /* saved palettes rendering */
+        function renderSavedList() {
+            savedList.innerHTML = '';
+            const saved = JSON.parse(localStorage.getItem('gc_palettes') || '[]');
+            if (!saved.length) { savedList.innerHTML = '<div class="muted">No saved palettes yet</div>'; return; }
+            saved.forEach((p, idx) => {
+                const item = document.createElement('div'); item.className = 'saved-item';
+                const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = p.name;
+                const bar = document.createElement('div'); bar.className = 'palette-bar';
+                p.colors.forEach(col => { const seg = document.createElement('div'); seg.style.background = col; bar.appendChild(seg) });
+
+                const loadBtn = document.createElement('button'); loadBtn.className = 'icon-btn'; loadBtn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i>';
+                loadBtn.title = 'Load';
+                loadBtn.addEventListener('click', (ev) => { ev.stopPropagation(); applySaved(p); toast('Palette loaded'); });
+
+                const delBtn = document.createElement('button'); delBtn.className = 'icon-btn'; delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                delBtn.title = 'Delete';
+                delBtn.addEventListener('click', (ev) => { ev.stopPropagation(); deleteSaved(idx); });
+
+                item.appendChild(meta);
+                item.appendChild(bar);
+                item.appendChild(loadBtn);
+                item.appendChild(delBtn);
+                savedList.appendChild(item);
+
+                item.addEventListener('click', () => { applySaved(p); toast('Palette loaded'); });
+            });
+        }
+
+        function applySaved(p) {
+            locked = []; // clear locks when loading saved
+            const count = p.colors.length;
+            el('paletteCount').value = count;
+            // render
+            renderPaletteUI(p.colors);
+            applyGradient(p.colors, el('angleRange').value, el('animatedGradient').checked);
+        }
+
+        /* delete saved */
+        function deleteSaved(index) {
+            const saved = JSON.parse(localStorage.getItem('gc_palettes') || '[]');
+            saved.splice(index, 1);
+            localStorage.setItem('gc_palettes', JSON.stringify(saved));
+            renderSavedList();
+            toast('Deleted');
+        }
+
+        el('clearSaved').addEventListener('click', () => {
+            if (!confirm('Clear all saved palettes?')) return;
+            localStorage.removeItem('gc_palettes'); renderSavedList(); toast('All cleared');
+        });
+
+        /* animations selection */
+        el('animSelect').addEventListener('change', () => {
+            // remove existing animation classes (we listed them earlier)
+            const classes = ['anim-gradient-flow', 'anim-shine', 'anim-float', 'anim-pulse', 'anim-zoom', 'anim-waves', 'anim-bounce', 'anim-rotate', 'anim-flicker'];
+            demoBox.classList.remove(...classes);
+            const val = el('animSelect').value;
+            if (val && val !== 'none') demoBox.classList.add(val);
+            // if shine checkbox on AND anim-shine selected, keep shine overlay (anim-shine class handles it)
+            if (el('extraShine').checked && val !== 'anim-shine') demoBox.classList.add('anim-shine');
+            else if (!el('extraShine').checked && val !== 'anim-shine') demoBox.classList.remove('anim-shine');
+        });
+
+        /* extra shine toggle */
+        el('extraShine').addEventListener('change', () => {
+            if (el('extraShine').checked) demoBox.classList.add('anim-shine');
+            else demoBox.classList.remove('anim-shine');
+        });
+
+        /* animated gradient toggle and speed/angle controllers */
+        el('animatedGradient').addEventListener('change', () => {
+            if (el('animatedGradient').checked) demoBox.classList.add('anim-gradient-flow');
+            else demoBox.classList.remove('anim-gradient-flow');
+        });
+
+        el('angleRange').addEventListener('input', (ev) => {
+            const angle = ev.target.value;
+            el('direction').value = angle;
+            applyGradient([...paletteContainer.querySelectorAll('.color-card')].map(d => d.style.background), angle, el('animatedGradient').checked);
+        });
+        el('direction').addEventListener('change', () => {
+            el('angleRange').value = el('direction').value;
+            applyGradient([...paletteContainer.querySelectorAll('.color-card')].map(d => d.style.background), el('direction').value, el('animatedGradient').checked);
+        });
+
+        /* animation speed control (affects gradient animation duration) */
+        el('animSpeed').addEventListener('input', (ev) => {
+            const v = ev.target.value; // 2..20
+            demoBox.style.animationDuration = v + 's';
+            // also adjust gradient-flow speed (we use class anim-gradient-flow for background movement)
+            const style = document.createElement('style');
+            style.id = 'dynamic-speed'; if (el('dynamic-speed')) el('dynamic-speed').remove();
+            style.innerHTML = `.anim-gradient-flow{animation-duration:${v}s !important}`;
+            style.id = 'dynamic-speed'; document.head.appendChild(style);
+        });
+
+        /* toggle lock all */
+        el('toggleLockAll').addEventListener('click', () => {
+            const cards = [...paletteContainer.querySelectorAll('.color-card')];
+            if (!cards.length) return;
+            const anyUnlocked = cards.some((_, i) => !locked[i]);
+            cards.forEach((card, i) => {
+                const color = card.style.background;
+                if (anyUnlocked) { locked[i] = color; card.querySelector('.lock-btn').innerHTML = '<i class="fa-solid fa-lock"></i>'; card.querySelector('.lock-btn').title = 'Unlock' }
+                else { locked[i] = null; card.querySelector('.lock-btn').innerHTML = '<i class="fa-solid fa-lock-open"></i>'; card.querySelector('.lock-btn').title = 'Lock' }
+            });
+            toast(anyUnlocked ? 'Locked all' : 'Unlocked all');
+        });
+
+        /* toggle generate button */
+        el('generateBtn').addEventListener('click', generatePalette);
+
+        /* initial generation & saved load */
+        function init() {
+            // load saved & set defaults
+            renderSavedList();
+            // set initial locked array according to default paletteCount
+            const count = parseInt(el('paletteCount').value);
+            locked = Array(count).fill(null);
+            // generate
+            generatePalette();
+            // set default animation speed
+            el('animSpeed').dispatchEvent(new Event('input'));
+        }
+        init();
+
+        /* ensure savedList synchronized when paletteCount change */
+        el('paletteCount').addEventListener('change', () => {
+            const n = parseInt(el('paletteCount').value);
+            locked = locked.slice(0, n); while (locked.length < n) locked.push(null);
+            generatePalette();
+        });
+
+        /* keyboard shortcut: G = generate, S = save, C = copy css */
+        document.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'g') generatePalette();
+            if (e.key.toLowerCase() === 's') saveCurrentPalette();
+            if (e.key.toLowerCase() === 'c') el('copyCSS').click();
+        });
+    </script>
+</body>
+
+</html>
